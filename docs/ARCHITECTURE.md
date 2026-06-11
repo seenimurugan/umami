@@ -46,6 +46,24 @@ Tailnet devices
 | Secret | umami-secret | homelab |
 | DB user/database | umami / umami | shared-postgres-0 |
 
+## Analytics injection wiring
+
+Umami analytics are injected into the two public Funnel apps via `public-inject-proxy`. The
+wiring is:
+
+| App | Public hostname | Umami website-id env var | ConfigMap key |
+|-----|----------------|--------------------------|---------------|
+| immich-public-proxy | `seeni-photos.stoat-perch.ts.net` | `UMAMI_SEENI_PHOTOS_ID` | `public-inject-proxy/.env` |
+| chores | `seeni-chores.stoat-perch.ts.net` | `UMAMI_SEENI_CHORES_ID` | `public-inject-proxy/.env` |
+
+The `public-inject-proxy` deploy.sh reads these vars from `.env` and substitutes them
+into the nginx ConfigMap via a scoped envsubst. To change or rotate a website-id: update
+the value in `public-inject-proxy/.env` and re-run `./deploy.sh`.
+
+The analytics **collection** endpoint (`/_umami/api/send`) is reachable on each public
+domain via `public-inject-proxy`. The **dashboard** at `umami.stoat-perch.ts.net` is
+tailnet-only — it is never Funnel'd and unreachable from the internet.
+
 ## Design decisions
 
 - **Shared Postgres, not dedicated**: follows the established homelab pattern for small apps; Umami's schema is self-contained in its own database.

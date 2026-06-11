@@ -1,0 +1,16 @@
+# Umami ClusterIP service — port 3000
+# Accessed in-cluster at: umami.homelab.svc.cluster.local:3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: umami
+  namespace: ${HOMELAB_NAMESPACE}
+spec:
+  type: ClusterIP
+  selector:
+    app: umami
+  ports:
+    - port: 3000
+      targetPort: http
+      name: http
